@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.0-rc.2](https://github.com/turnrye/csk6-dsp-fw/compare/v0.1.0-rc.1...v0.1.0-rc.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* test a rebase-merged release PR (fork only) ([0674396](https://github.com/turnrye/csk6-dsp-fw/commit/067439649830683bee504f10a1eb28113106c064))
+* test whether release PR CI still needs approval (fork only) ([a296676](https://github.com/turnrye/csk6-dsp-fw/commit/a296676a649e983f3c2ab4256fd09a38f5800e07))
+
 ## 0.1.0-rc.1 (2026-12-17)
 
 
