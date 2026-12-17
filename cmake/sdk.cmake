@@ -22,17 +22,18 @@ endif()
 
 set(_xt_tools $ENV{XT_DEVTOOLS}/RI-2021.7-linux/XtensaTools)
 
-# Compiler: Cadence's xt-clang (default) or a GNU toolchain built for the
-# venus_hifi4 core from its configuration overlay (xtensa-venus-elf-gcc).
-# GCC cannot use the HiFi4 intrinsics (<xtensa/tie/xt_hifi*.h>); the rest of
-# the SDK builds with either.
-set(XTENSA_TOOLCHAIN xcc CACHE STRING "xcc (Cadence xt-clang) or gcc (xtensa-venus-elf)")
-set_property(CACHE XTENSA_TOOLCHAIN PROPERTY STRINGS xcc gcc)
+# Compiler: the GNU toolchain built for the venus_hifi4 core from its
+# configuration overlay (xtensa-gcc-venus, default), or Cadence's xt-clang,
+# which needs a Cadence license. GCC cannot use the HiFi4 intrinsics
+# (<xtensa/tie/xt_hifi*.h>); the rest of the SDK builds with either.
+set(XTENSA_TOOLCHAIN gcc CACHE STRING "gcc (xtensa-venus-elf) or xcc (Cadence xt-clang)")
+set_property(CACHE XTENSA_TOOLCHAIN PROPERTY STRINGS gcc xcc)
 # GCC only: the toolchain, and the support directory holding the Cadence
 # runtime headers (MIT), the HAL sources (MIT), the overlay's core config and
 # the GCC replacements for the TIE intrinsic headers.
-# Both default to a checkout of github.com/EA5JQP/xtensa-gcc-venus given by
-# the XTENSA_GCC_VENUS environment variable, or else next to this repository.
+# Both default to an unpacked release or a checkout of
+# github.com/OpenRTX/xtensa-gcc-venus given by the XTENSA_GCC_VENUS
+# environment variable, or else next to this repository.
 if(DEFINED ENV{XTENSA_GCC_VENUS})
     set(_xtensa_gcc_venus $ENV{XTENSA_GCC_VENUS})
 else()
@@ -72,6 +73,17 @@ macro(add_binary_target name)
     include(${SDK_PATH}/sdk_vars.cmake)
     if(CSK6_CHIP STREQUAL "CSK6001_MPW")
         add_compile_options(-DCSK6001_MPW)
+    endif()
+    # Keep build paths out of the image (__FILE__ in asserts, debug info), so
+    # the same sources give the same image wherever they are built. The build
+    # directory, often inside the repository, comes last: the last prefix that
+    # matches wins.
+    add_compile_options(
+        -ffile-prefix-map=${SDK_PATH}/=
+        -ffile-prefix-map=${CMAKE_BINARY_DIR}/=build/
+    )
+    if(XTENSA_TOOLCHAIN STREQUAL "gcc")
+        add_compile_options(-ffile-prefix-map=${XTENSA_GCC_SUPPORT}/=xtensa-gcc-venus/)
     endif()
 
     add_subdirectory(${SDK_PATH} ${CMAKE_BINARY_DIR}/sdk)
